@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opening Block Class Games - Final</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #526071;
+      --blue: #2563eb;
+      --sky: #38bdf8;
+      --yellow: #facc15;
+      --green: #22c55e;
+      --red: #ef4444;
+      --orange: #fb923c;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --card: rgba(255,255,255,.92);
+      --line: rgba(255,255,255,.7);
+      --shadow: 0 22px 60px rgba(15, 23, 42, .22);
+      --radius: 30px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Comic Sans MS", Arial, sans-serif;
+      color: var(--ink);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 8% 8%, rgba(250, 204, 21, .8), transparent 18%),
+        radial-gradient(circle at 92% 12%, rgba(56, 189, 248, .75), transparent 22%),
+        radial-gradient(circle at 20% 90%, rgba(34, 197, 94, .42), transparent 25%),
+        linear-gradient(135deg, #e0f2fe 0%, #fdf2f8 45%, #fef3c7 100%);
+    }
+
+    button { font: inherit; }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .confetti span {
+      position: absolute;
+      top: -24px;
+      width: 14px;
+      height: 24px;
+      border-radius: 5px;
+      animation: fall 1.35s linear forwards;
+    }
+
+    .app {
+      height: 100vh;
+      width: min(1500px, 98vw);
+      margin: 0 auto;
+      padding: clamp(8px, 1.4vw, 20px);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: clamp(8px, 1vw, 14px);
+    }
+
+    header {
+      min-height: 70px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 14px;
+      border-radius: 26px;
+      background: rgba(255,255,255,.55);
+      backdrop-filter: blur(10px);
+      border: 3px solid var(--line);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+
+    .logo {
+      width: clamp(50px, 5.3vw, 74px);
+      height: clamp(50px, 5.3vw, 74px);
+      display: grid;
+      place-items: center;
+      border-radius: 22px;
+      font-size: clamp(30px, 3.4vw, 46px);
+      background: linear-gradient(135deg, #3b82f6, #22c55e, #facc15);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, .26);
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.2vw, 50px);
+      line-height: .95;
+      letter-spacing: -.04em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: clamp(13px, 1.45vw, 21px);
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .top-actions { display: flex; gap: 9px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: clamp(9px, 1vw, 13px) clamp(12px, 1.4vw, 20px);
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      box-shadow: 0 10px 20px rgba(37, 99, 235, .22);
+      transition: transform .14s ease, filter .14s ease;
+      font-weight: 1000;
+      font-size: clamp(14px, 1.2vw, 18px);
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .btn:active { transform: translateY(1px); }
+    .btn.light { background: white; color: var(--blue); border: 3px solid #bfdbfe; box-shadow: none; }
+    .btn.dark { background: linear-gradient(135deg, #334155, #111827); }
+    .btn.green { background: linear-gradient(135deg, #16a34a, #4ade80); }
+    .btn.orange { background: linear-gradient(135deg, #f97316, #facc15); }
+    .btn.purple { background: linear-gradient(135deg, #7c3aed, #ec4899); }
+    .btn.red { background: linear-gradient(135deg, #ef4444, #fb7185); }
+    .btn.pink { background: linear-gradient(135deg, #db2777, #f472b6); }
+
+    .screen { display: none; min-height: 0; }
+    .screen.active { display: block; }
+
+    #menu.active {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .menu-note, .instructions {
+      padding: clamp(10px, 1vw, 16px) clamp(14px, 1.5vw, 22px);
+      border-radius: 24px;
+      background: rgba(255,255,255,.78);
+      border: 3px solid var(--line);
+      color: #1e3a8a;
+      font-weight: 1000;
+      font-size: clamp(16px, 1.7vw, 26px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
+    }
+
+    .menu-grid {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 1fr;
+      gap: clamp(10px, 1.2vw, 16px);
+    }
+
+    .game-card {
+      min-height: 0;
+      border-radius: var(--radius);
+      padding: clamp(14px, 1.5vw, 22px);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      border: 4px solid rgba(255,255,255,.72);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: transform .18s ease, border .18s ease;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 10px;
+      background: linear-gradient(90deg, #3b82f6, #22c55e, #facc15, #ec4899);
+    }
+
+    .game-card:hover { transform: translateY(-5px) scale(1.01); border-color: #93c5fd; }
+    .game-icon { font-size: clamp(38px, 4vw, 68px); line-height: 1; }
+    .game-title { margin: 8px 0 4px; font-size: clamp(20px, 2vw, 32px); line-height: 1.02; }
+    .game-desc { margin: 0; color: var(--muted); font-weight: 800; font-size: clamp(13px, 1.15vw, 18px); line-height: 1.25; }
+
+    #game.active {
+      height: 100%;
+      display: block;
+      min-height: 0;
+    }
+
+    .play-area {
+      height: 100%;
+      min-height: 0;
+      border-radius: 34px;
+      padding: clamp(10px, 1.2vw, 18px);
+      background: rgba(255,255,255,.75);
+      border: 4px solid rgba(255,255,255,.8);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      gap: clamp(8px, .9vw, 12px);
+      overflow: hidden;
+    }
+
+    .game-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+    }
+
+    .game-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 3.5vw, 54px);
+      line-height: .95;
+      letter-spacing: -.03em;
+    }
+
+    .instructions {
+      box-shadow: none;
+      background: rgba(239, 246, 255, .95);
+      font-size: clamp(14px, 1.45vw, 24px);
+      padding: clamp(8px, .9vw, 12px) clamp(12px, 1.2vw, 18px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .center-stage {
+      min-height: 0;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(250, 204, 21, .45), transparent 20%),
+        radial-gradient(circle at 80% 70%, rgba(56, 189, 248, .35), transparent 24%),
+        linear-gradient(160deg, rgba(255,255,255,.96), rgba(219,234,254,.9));
+      padding: clamp(10px, 1.2vw, 20px);
+      position: relative;
+      overflow: hidden;
+      border: 3px solid rgba(147, 197, 253, .45);
+    }
+
+    .big-word {
+      font-size: clamp(70px, 13vw, 190px);
+      font-weight: 1000;
+      line-height: .9;
+      text-transform: uppercase;
+      text-shadow: 0 9px 0 rgba(15, 23, 42, .08);
+      animation: pop .32s ease;
+    }
+
+    .giant-emoji { font-size: clamp(72px, 11vw, 170px); line-height: .95; animation: bounce .58s ease; }
+    .prompt { font-size: clamp(34px, 5.6vw, 84px); font-weight: 1000; line-height: 1.02; max-width: 1200px; }
+    .small-note { margin-top: 8px; font-size: clamp(16px, 2.1vw, 34px); color: var(--muted); font-weight: 1000; line-height: 1.15; }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(8px, 1vw, 12px);
+      min-height: 74px;
+    }
+
+    .option {
+      min-height: clamp(58px, 7vh, 86px);
+      border: 0;
+      border-radius: 24px;
+      background: white;
+      box-shadow: 0 9px 22px rgba(15,23,42,.13);
+      font-size: clamp(18px, 2.1vw, 38px);
+      font-weight: 1000;
+      color: var(--ink);
+      cursor: pointer;
+      border-bottom: 7px solid #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .options.no-options { display: none; min-height: 0; }
+    .options.one-option {
+      grid-template-columns: minmax(260px, 430px);
+      justify-content: center;
+    }
+
+    .option.correct { outline: 8px solid rgba(34,197,94,.45); background: #dcfce7; }
+    .option.wrong { outline: 8px solid rgba(239,68,68,.45); background: #fee2e2; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+    }
+
+    .pills { display: flex; gap: 8px; min-width: 0; align-items: center; }
+
+    .pill {
+      background: rgba(255,255,255,.9);
+      color: #334155;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-weight: 1000;
+      font-size: clamp(13px, 1.15vw, 18px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 52vw;
+    }
+
+    .spinner-wrap { position: relative; display: grid; gap: 10px; place-items: center; }
+    .pointer { position: absolute; top: -5px; left: 50%; transform: translateX(-50%); font-size: clamp(28px, 4vw, 56px); z-index: 2; }
+
+    .spinner-wheel {
+      width: min(42vh, 42vw, 430px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(#f87171 0 60deg, #fb923c 60deg 120deg, #facc15 120deg 180deg, #4ade80 180deg 240deg, #60a5fa 240deg 300deg, #c084fc 300deg 360deg);
+      box-shadow: 0 20px 38px rgba(15,23,42,.18);
+      border: 12px solid white;
+      transition: transform 1s cubic-bezier(.17,.67,.2,1.25);
+    }
+
+    .spinner-wheel::after {
+      content: "🎯";
+      width: 38%;
+      height: 38%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: white;
+      font-size: clamp(34px, 5vw, 68px);
+      box-shadow: inset 0 0 0 5px #e2e8f0;
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 28px;
+      padding: clamp(14px, 1.8vw, 26px);
+      box-shadow: 0 15px 35px rgba(15,23,42,.15);
+      font-size: clamp(28px, 4.4vw, 68px);
+      font-weight: 1000;
+      line-height: 1.08;
+      max-width: 1050px;
+      border: 4px solid #bfdbfe;
+    }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(8px, 1vw, 14px);
+      width: min(760px, 78vw);
+      max-height: 100%;
+    }
+
+    .memory-card {
+      min-height: clamp(62px, 10vh, 110px);
+      border-radius: 22px;
+      border: 0;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: white;
+      font-size: clamp(28px, 4.5vw, 58px);
+      cursor: pointer;
+      box-shadow: 0 11px 22px rgba(37,99,235,.18);
+      font-weight: 1000;
+    }
+
+    .memory-card.open, .memory-card.matched { background: white; color: var(--ink); border: 5px solid #bfdbfe; }
+
+    .math-line { display: flex; align-items: center; justify-content: center; gap: .25em; flex-wrap: wrap; }
+    .math-number { padding: .08em .25em; border-radius: .25em; background: #fef3c7; box-shadow: inset 0 -8px rgba(250, 204, 21, .35); }
+
+
+
+    .stack-stage {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      align-items: center;
+      justify-items: center;
+      gap: clamp(8px, 1.2vh, 14px);
+    }
+
+    .action-stage {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      align-items: center;
+      justify-items: center;
+      gap: clamp(8px, 1.2vh, 14px);
+      padding: clamp(4px, .8vh, 10px);
+    }
+
+    .action-stage .giant-emoji {
+      font-size: clamp(54px, 9vh, 125px);
+    }
+
+    .action-main {
+      width: min(1120px, 94%);
+      display: grid;
+      place-items: center;
+      align-self: stretch;
+      padding: clamp(10px, 1.4vw, 20px);
+      border-radius: 28px;
+      background: rgba(255,255,255,.78);
+      border: 4px solid rgba(191,219,254,.85);
+      box-shadow: 0 12px 26px rgba(15,23,42,.10);
+    }
+
+    .action-main .prompt {
+      font-size: clamp(30px, 5.2vw, 72px);
+      line-height: 1.08;
+    }
+
+    .action-stage .small-note {
+      width: min(1050px, 94%);
+      margin-top: 0;
+      padding: clamp(8px, 1vw, 14px) clamp(12px, 1.4vw, 20px);
+      border-radius: 22px;
+      background: #fff7ed;
+      border: 4px solid #fed7aa;
+      color: #7c2d12;
+      font-size: clamp(20px, 3.2vw, 42px);
+      line-height: 1.1;
+    }
+
+    .spinner-wrap {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      align-items: center;
+      justify-items: center;
+      gap: clamp(10px, 1.4vh, 18px);
+      position: relative;
+      padding: clamp(6px, 1vh, 12px);
+    }
+
+    .spinner-zone {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 0;
+      align-self: stretch;
+    }
+
+    .spinner-zone .spinner-wheel {
+      width: min(34vh, 34vw, 340px);
+    }
+
+    .friend-prompt {
+      width: min(1120px, 96%);
+      min-height: clamp(88px, 15vh, 142px);
+      display: grid;
+      place-items: center;
+      padding: clamp(14px, 1.8vw, 24px);
+      font-size: clamp(28px, 4vw, 56px);
+      line-height: 1.08;
+      color: #172554;
+      background: rgba(255,255,255,.96);
+    }
+
+    @media (max-height: 720px) {
+      .action-stage { gap: 6px; }
+      .action-stage .giant-emoji { font-size: clamp(44px, 8vh, 84px); }
+      .action-main .prompt { font-size: clamp(26px, 4.6vw, 54px); }
+      .action-stage .small-note { font-size: clamp(18px, 2.6vw, 30px); padding: 7px 12px; }
+      .friend-prompt { min-height: 64px; font-size: clamp(20px, 3.4vw, 36px); }
+      .spinner-zone .spinner-wheel { width: min(26vh, 30vw, 260px); border-width: 8px; }
+    }
+
+    @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .65; } }
+    @keyframes pop { from { transform: scale(.82); opacity: .35; } to { transform: scale(1); opacity: 1; } }
+    @keyframes bounce { 0% { transform: scale(.72); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+    @media (max-width: 1080px) {
+      .menu-grid { grid-template-columns: repeat(3, 1fr); }
+      .options { grid-template-columns: repeat(2, 1fr); }
+      .instructions { white-space: normal; }
+    }
+
+    @media (max-height: 720px) {
+      .subtitle { display: none; }
+      .app { padding: 7px; gap: 7px; }
+      header { min-height: 56px; padding: 6px 10px; }
+      .logo { width: 48px; height: 48px; font-size: 28px; border-radius: 16px; }
+      .play-area { gap: 6px; padding: 8px; }
+      .instructions { padding: 7px 11px; }
+      .options { min-height: 56px; }
+      .option { min-height: 52px; border-radius: 18px; }
+      .controls { min-height: 38px; }
+    }
+
+    @media (max-width: 720px) {
+      h1 { white-space: normal; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .top-actions { display: none; }
+      .game-card { border-radius: 22px; }
+      .menu-note { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti" id="confetti"></div>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">🌈</div>
+        <div>
+          <h1>Opening Block Class Games</h1>
+          <p class="subtitle">Offline, TV-ready activities for whole-class or individual participation</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn light" onclick="showMenu()">🏠 Menu</button>
+        <button class="btn dark" onclick="toggleFullscreen()">⛶ Full Screen</button>
+      </div>
+    </header>
+
+    <main id="menu" class="screen active">
+      <section class="menu-note">Choose one activity. Learners may answer aloud, act individually, pair-share, or respond as a whole class.</section>
+      <section class="menu-grid">
+        <article class="game-card" onclick="startGame('color')"><div class="game-icon">🎨</div><div><h3 class="game-title">Color Trick</h3><p class="game-desc">Read the color of the letters, not the word.</p></div><button class="btn">Play</button></article>
+        <article class="game-card" onclick="startGame('feelings')"><div class="game-icon">😊</div><div><h3 class="game-title">Feelings Check</h3><p class="game-desc">Name feelings and choose helpful actions.</p></div><button class="btn green">Play</button></article>
+        <article class="game-card" onclick="startGame('classmate')"><div class="game-icon">🤝</div><div><h3 class="game-title">Find a Friend</h3><p class="game-desc">Friendly prompts for safe class sharing.</p></div><button class="btn orange">Play</button></article>
+        <article class="game-card" onclick="startGame('movement')"><div class="game-icon">🕺</div><div><h3 class="game-title">Move & Freeze</h3><p class="game-desc">Quick movements for energy and focus.</p></div><button class="btn purple">Play</button></article>
+        <article class="game-card" onclick="startGame('memory')"><div class="game-icon">🧠</div><div><h3 class="game-title">Kindness Match</h3><p class="game-desc">Memory cards with kindness words.</p></div><button class="btn red">Play</button></article>
+        <article class="game-card" onclick="startGame('math')"><div class="game-icon">➕</div><div><h3 class="game-title">Math Pop</h3><p class="game-desc">Fast, friendly math questions for Grades 1-6.</p></div><button class="btn pink">Play</button></article>
+        <article class="game-card" onclick="startGame('filipino')"><div class="game-icon">🇵🇭</div><div><h3 class="game-title">Kilos-Saya sa Filipino</h3><p class="game-desc">Basahin, gawin, at sabihin sa Filipino.</p></div><button class="btn green">Play</button></article>
+      </section>
+    </main>
+
+    <main id="game" class="screen">
+      <section class="play-area">
+        <div class="game-head">
+          <h2 id="gameTitle">Game</h2>
+          <button class="btn light" onclick="showMenu()">Back to Menu</button>
+        </div>
+        <div class="instructions" id="gameInstructions"></div>
+        <div class="center-stage" id="stage"></div>
+        <div id="options" class="options"></div>
+        <div class="controls">
+          <div class="pills">
+            <span class="pill" id="roundPill">Round 1</span>
+            <span class="pill" id="tipPill">Whole class or individual answers.</span>
+          </div>
+          <div class="top-actions">
+            <button class="btn dark" onclick="resetCurrentGame()">Reset</button>
+            <button class="btn" onclick="nextRound()">Next ➜</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const games = {
+      color: { title: '🎨 Color Trick', instructions: 'Say the COLOR of the letters, not the word.', tip: 'Best as a quick attention and focus game.' },
+      feelings: { title: '😊 Feelings Check', instructions: 'Read the feeling. Learners may share their own answers aloud.', tip: 'Use for adjustment, comfort, and class care.' },
+      classmate: { title: '🤝 Find a Friend', instructions: 'Spin for a friendly sharing prompt. Answer with a seatmate or the class.', tip: 'Use for safe classmate interaction.' },
+      movement: { title: '🕺 Move & Freeze', instructions: 'Do the movement. When the teacher says FREEZE, make a quiet statue.', tip: 'Use when learners need energy and focus.' },
+      memory: { title: '🧠 Kindness Match', instructions: 'Match the symbols by opening two cards then if correct say kind words to your classmate', tip: 'Let learners choose card numbers aloud.' },
+      math: { title: '➕ Math Pop', instructions: 'Solve the math question. Learners may answer using fingers, paper, or mental math.', tip: 'Use as a light numeracy warm-up.' },
+      filipino: { title: '🇵🇭 Kilos-Saya sa Filipino', instructions: 'Isagawa ang utos at bigkasin ang nasa ibaba sa Filipino', tip: 'Masayang gawain para sa pakikilahok at pakikipagkapwa.' }
+    };
+
+    const colorNames = [
+      {word:'RED', color:'blue', answer:'BLUE'}, {word:'BLUE', color:'green', answer:'GREEN'}, {word:'GREEN', color:'red', answer:'RED'},
+      {word:'YELLOW', color:'purple', answer:'PURPLE'}, {word:'PURPLE', color:'orange', answer:'ORANGE'}, {word:'ORANGE', color:'blue', answer:'BLUE'},
+      {word:'BLACK', color:'red', answer:'RED'}, {word:'PINK', color:'green', answer:'GREEN'}, {word:'BROWN', color:'purple', answer:'PURPLE'}, {word:'WHITE', color:'orange', answer:'ORANGE'}
+    ];
+    const allColorOptions = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'PURPLE', 'ORANGE'];
+
+    const feelingPrompts = [
+      ['😊', 'HAPPY', 'What kind action can we do when a classmate is happy?'],
+      ['😟', 'WORRIED', 'What can help us feel calm in school?'],
+      ['😢', 'SAD', 'What kind words can we say to a sad friend?'],
+      ['😠', 'ANGRY', 'What safe action can we do when angry?'],
+      ['😴', 'TIRED', 'What helps our body get ready to learn?'],
+      ['😳', 'SHY', 'How can we welcome a shy classmate?'],
+      ['🤩', 'EXCITED', 'How can we use excitement in a good way?'],
+      ['😌', 'CALM', 'Show one calm breathing action.']
+    ];
+
+    const friendPrompts = [
+      'Find someone who likes the same food as you.', 'Ask: What game do you like?', 'Share one thing you are excited to learn.',
+      'Give a classmate a kind greeting.', 'Share your favorite color.', 'Ask: What helps you feel safe in class?',
+      'Say one classroom rule that helps everyone.', 'Share one talent or hobby.', 'Find someone whose name starts with a different letter.',
+      'Say: I am happy you are my classmate!'
+    ];
+
+    const movements = [
+      ['🐸', 'Jump like a frog 5 times!'], ['🦋', 'Move softly like a butterfly.'], ['🌳', 'Stand tall like a tree and breathe.'],
+      ['🤖', 'Walk like a robot for 10 seconds.'], ['⭐', 'Make a star pose.'], ['🌊', 'Move your arms like waves.'],
+      ['🐢', 'Move slowly like a turtle.'], ['🚀', 'Count down from 5, then blast off!'], ['👏', 'Make a 3-clap rhythm.'], ['🧘', 'Silent statue for 5 seconds.']
+    ];
+
+    const memoryItems = ['💛','💛','🤝','🤝','🌟','🌟','😊','😊','🙏','🙏','🎁','🎁'];
+    const kindnessWords = { '💛': 'care', '🤝': 'help', '🌟': 'respect', '😊': 'smile', '🙏': 'thank you', '🎁': 'sharing' };
+
+    const mathQuestions = [
+      {q:'2 + 3 = ?', a:'5', choices:['4','5','6','7']}, {q:'10 - 4 = ?', a:'6', choices:['5','6','7','8']},
+      {q:'5 + 5 = ?', a:'10', choices:['8','9','10','11']}, {q:'3 x 2 = ?', a:'6', choices:['5','6','7','8']},
+      {q:'12 ÷ 3 = ?', a:'4', choices:['3','4','5','6']}, {q:'7 + 8 = ?', a:'15', choices:['14','15','16','17']},
+      {q:'20 - 9 = ?', a:'11', choices:['10','11','12','13']}, {q:'4 x 5 = ?', a:'20', choices:['16','18','20','24']},
+      {q:'Half of 12 = ?', a:'6', choices:['4','5','6','8']}, {q:'Which is greater?', a:'9', choices:['3','5','7','9']}
+    ];
+
+    const filipinoActions = [
+      ['👏', 'Pumalakpak ng tatlong beses.', 'Sabihin: Magaling tayo!'],
+      ['🙋', 'Itaas ang kamay kung handa ka na.', 'Sabihin: Handa na ako!'],
+      ['🤝', 'Batiin ang katabi nang may ngiti.', 'Sabihin: Magandang araw!'],
+      ['🧘', 'Huminga nang malalim nang tatlong beses.', 'Sabihin: Kalmado ako.'],
+      ['👂', 'Ituro ang tainga at makinig nang tahimik.', 'Sabihin: Nakikinig ako.'],
+      ['❤️', 'Gumawa ng puso gamit ang kamay.', 'Sabihin: Mabait ako.'],
+      ['📚', 'Iarte ang pagbabasa ng libro.', 'Sabihin: Mahilig akong matuto.'],
+      ['🌟', 'Tumayo na parang bituin.', 'Sabihin: Kaya ko ito!'],
+      ['🙂', 'Ngumiti sa tatlong kaklase.', 'Sabihin: Kaibigan kita.'],
+      ['🏫', 'Ituro ang silid-aralan.', 'Sabihin: Aalagaan natin ito.']
+    ];
+
+    let currentGame = null;
+    let round = 1;
+    let opened = [];
+    let matched = [];
+    let memoryDeck = [];
+    let spinRotation = 0;
+
+    const menu = document.getElementById('menu');
+    const game = document.getElementById('game');
+    const stage = document.getElementById('stage');
+    const options = document.getElementById('options');
+    const gameTitle = document.getElementById('gameTitle');
+    const gameInstructions = document.getElementById('gameInstructions');
+    const roundPill = document.getElementById('roundPill');
+    const tipPill = document.getElementById('tipPill');
+
+    function showMenu() { menu.classList.add('active'); game.classList.remove('active'); }
+
+    function startGame(key) {
+      currentGame = key;
+      round = 1;
+      opened = [];
+      matched = [];
+      gameTitle.textContent = games[key].title;
+      gameInstructions.textContent = games[key].instructions;
+      tipPill.textContent = games[key].tip;
+      menu.classList.remove('active');
+      game.classList.add('active');
+      renderGame();
+    }
+
+    function resetCurrentGame() { round = 1; opened = []; matched = []; memoryDeck = []; renderGame(); }
+    function nextRound() { round++; opened = []; renderGame(); }
+
+    function renderGame() {
+      options.innerHTML = '';
+      options.classList.remove('no-options', 'one-option');
+      roundPill.textContent = 'Round ' + round;
+      if (currentGame && games[currentGame]) tipPill.textContent = games[currentGame].tip;
+      if (currentGame === 'color') renderColorGame();
+      if (currentGame === 'feelings') renderFeelingsGame();
+      if (currentGame === 'classmate') renderSpinnerGame();
+      if (currentGame === 'movement') renderMovementGame();
+      if (currentGame === 'memory') renderMemoryGame();
+      if (currentGame === 'math') renderMathGame();
+      if (currentGame === 'filipino') renderFilipinoGame();
+    }
+
+    function renderColorGame() {
+      const item = randomItem(colorNames);
+      stage.innerHTML = `<div><div class="big-word" style="color:${item.color}">${item.word}</div><div class="small-note">What color are the letters?</div></div>`;
+      const choices = shuffle([item.answer, ...shuffle(allColorOptions.filter(c => c !== item.answer)).slice(0,3)]);
+      choices.forEach(choice => makeOption(choice, btn => checkAnswer(btn, choice === item.answer)));
+    }
+
+    function renderFeelingsGame() {
+      const item = randomItem(feelingPrompts);
+      stage.innerHTML = `<div><div class="giant-emoji">${item[0]}</div><div class="prompt">${item[1]}</div><div class="small-note">${item[2]}</div></div>`;
+      options.classList.add('no-options');
+    }
+
+    function renderSpinnerGame() {
+      const prompt = randomItem(friendPrompts);
+      stage.innerHTML = `<div class="spinner-wrap"><div id="spinResult" class="result-card friend-prompt">${prompt}</div><div class="spinner-zone"><div class="pointer">🔻</div><div id="wheel" class="spinner-wheel"></div></div></div>`;
+      makeOption('SPIN', spinFriendWheel);
+    }
+
+    function spinFriendWheel() {
+      const wheel = document.getElementById('wheel');
+      const result = document.getElementById('spinResult');
+      spinRotation += 540 + Math.floor(Math.random() * 720);
+      wheel.style.transform = `rotate(${spinRotation}deg)`;
+      result.textContent = 'Spinning...';
+      setTimeout(() => { result.textContent = randomItem(friendPrompts); celebrate(); }, 900);
+    }
+
+    function renderMovementGame() {
+      const item = randomItem(movements);
+      stage.innerHTML = `<div class="action-stage"><div class="giant-emoji">${item[0]}</div><div class="action-main"><div class="prompt">${item[1]}</div></div><div class="small-note">After the action, freeze and smile!</div></div>`;
+      makeOption('New Move', nextRound);
+    }
+
+    function renderMemoryGame() {
+      if (round === 1 && memoryDeck.length === 0 || memoryDeck.length === 0 || matched.length === memoryDeck.length) {
+        memoryDeck = shuffle([...memoryItems]).map((emoji, index) => ({ id: index, emoji }));
+        opened = [];
+        matched = [];
+      }
+      stage.innerHTML = `<div class="memory-grid" id="memoryGrid"></div>`;
+      makeOption('Next', nextRound);
+      const grid = document.getElementById('memoryGrid');
+      memoryDeck.forEach((card, index) => {
+        const btn = document.createElement('button');
+        const isOpen = opened.includes(index) || matched.includes(index);
+        btn.className = 'memory-card' + (isOpen ? ' open' : '') + (matched.includes(index) ? ' matched' : '');
+        btn.textContent = isOpen ? card.emoji : index + 1;
+        btn.onclick = () => openMemoryCard(index);
+        grid.appendChild(btn);
+      });
+    }
+
+    function openMemoryCard(index) {
+      if (opened.includes(index) || matched.includes(index) || opened.length >= 2) return;
+      opened.push(index);
+      drawMemoryOnly();
+      if (opened.length === 2) {
+        const [a,b] = opened;
+        if (memoryDeck[a].emoji === memoryDeck[b].emoji) {
+          matched.push(a,b);
+          const word = kindnessWords[memoryDeck[a].emoji] || 'kindness';
+          setTimeout(() => {
+            opened = [];
+            drawMemoryOnly(`<div class="result-card" style="position:absolute; bottom:10px; left:50%; transform:translateX(-50%); font-size:clamp(20px,3vw,42px);">Match! Say: ${word}</div>`);
+            celebrate();
+            setTimeout(drawMemoryOnly, 900);
+          }, 350);
+        } else {
+          setTimeout(() => { opened = []; drawMemoryOnly(); }, 800);
+        }
+      }
+    }
+
+    function drawMemoryOnly(extra = '') {
+      const grid = document.getElementById('memoryGrid');
+      if (!grid) return renderMemoryGame();
+      grid.innerHTML = '';
+      memoryDeck.forEach((card, index) => {
+        const btn = document.createElement('button');
+        const isOpen = opened.includes(index) || matched.includes(index);
+        btn.className = 'memory-card' + (isOpen ? ' open' : '') + (matched.includes(index) ? ' matched' : '');
+        btn.textContent = isOpen ? card.emoji : index + 1;
+        btn.onclick = () => openMemoryCard(index);
+        grid.appendChild(btn);
+      });
+      const old = stage.querySelector('.result-card');
+      if (old) old.remove();
+      if (extra) stage.insertAdjacentHTML('beforeend', extra);
+    }
+
+    function renderMathGame() {
+      const item = randomItem(mathQuestions);
+      stage.innerHTML = `<div><div class="prompt math-line"><span class="math-number">${item.q}</span></div><div class="small-note">Choose the answer.</div></div>`;
+      shuffle(item.choices).forEach(choice => makeOption(choice, btn => checkAnswer(btn, choice === item.a)));
+    }
+
+    function renderFilipinoGame() {
+      const item = randomItem(filipinoActions);
+      stage.innerHTML = `<div class="action-stage"><div class="giant-emoji">${item[0]}</div><div class="action-main"><div class="prompt">${item[1]}</div></div><div class="small-note">${item[2]}</div></div>`;
+      makeOption('Susunod', nextRound);
+    }
+
+    function makeOption(text, action) {
+      options.classList.remove('no-options');
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.textContent = text;
+      btn.onclick = () => action(btn);
+      options.appendChild(btn);
+      options.classList.toggle('one-option', options.children.length === 1);
+      return btn;
+    }
+
+    function checkAnswer(btn, isCorrect) {
+      btn.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) celebrate();
+    }
+
+    function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) { return arr.map(value => ({ value, sort: Math.random() })).sort((a,b) => a.sort - b.sort).map(({ value }) => value); }
+
+    function celebrate() {
+      const box = document.getElementById('confetti');
+      const colors = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#fb923c', '#ec4899'];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement('span');
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.background = randomItem(colors);
+        piece.style.animationDelay = Math.random() * .25 + 's';
+        box.appendChild(piece);
+        setTimeout(() => piece.remove(), 1550);
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  </script>
+</body>
+</html>
